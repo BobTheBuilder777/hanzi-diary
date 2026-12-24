@@ -1,11 +1,14 @@
+// import encounters.db that connection.ts exported
 import {db} from "./connection";
+/* defines a function named insertPhoto that takes as arguments file_path, when it is taken (optional), location (optional)
+and insert into photos.db taken at, longitude and latitude are optional.*/
 
 export function insertPhoto(file_path: string, taken_at?: string, latitude?: number, longitude?: number): number {
     const result = db.runSync("INSERT INTO photos (file_path, taken_at, latitude, longitude) VALUES (?, ?, ?, ?)", [file_path, taken_at??null, latitude??null, longitude??null]);
 
     return result.lastInsertRowId;
 }
-
+// before writing into encounters.db
 type NewEncounter = {
     simplified: string;
     photo_id?: number;
@@ -22,3 +25,23 @@ export function insertEncounter(e: NewEncounter): number {
     const result = db.runSync("INSERT INTO encounters (simplified, photo_id, crop_x, crop_y, crop_width, crop_height, sentence, note, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [e.simplified, e.photo_id??null, e.crop_x??null, e.crop_y??null, e.crop_width??null, e.crop_height??null, e.sentence??null, e.note??null, logged_at]);
     return result.lastInsertRowId;
  }
+
+// to retrieve previous encounter data from encounters.db
+type Encounter = {
+    id: number;
+    simplified: string;
+    photo_id:number|null;
+    crop_x:number|null;
+    crop_y:number|null;
+    crop_width:number|null;
+    crop_height:number|null;
+    sentence:string|null;
+    note:string|null;
+    logged_at:string;
+};
+
+export function getEncountersForWord (simplified:string): 
+Encounter[] {
+    return db.getAllSync<Encounter>("SELECT * FROM encounters WHERE simplified = ? ORDER BY logged_at DESC", [simplified]);
+}
+
