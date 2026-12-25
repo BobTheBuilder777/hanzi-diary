@@ -1,7 +1,7 @@
 // import encounters.db that connection.ts exported
 import {db} from "./connection";
 /* defines a function named insertPhoto that takes as arguments file_path, when it is taken (optional), location (optional)
-and insert into photos.db taken at, longitude and latitude are optional.*/
+and insert into photos table taken at, longitude and latitude are optional.*/
 
 export function insertPhoto(file_path: string, taken_at?: string, latitude?: number, longitude?: number): number {
     const result = db.runSync("INSERT INTO photos (file_path, taken_at, latitude, longitude) VALUES (?, ?, ?, ?)", [file_path, taken_at??null, latitude??null, longitude??null]);
@@ -26,8 +26,8 @@ export function insertEncounter(e: NewEncounter): number {
     return result.lastInsertRowId;
  }
 
-// to retrieve previous encounter data from encounters.db
-type Encounter = {
+// mark scheme to retrieve previous encounter data from encounters.db
+export type Encounter = {
     id: number;
     simplified: string;
     photo_id:number|null;
@@ -39,9 +39,9 @@ type Encounter = {
     note:string|null;
     logged_at:string;
 };
-
+// defines a function to retrieve all past encounters for each simplified chatacter
 export function getEncountersForWord (simplified:string): 
 Encounter[] {
-    return db.getAllSync<Encounter>("SELECT * FROM encounters WHERE simplified = ? ORDER BY logged_at DESC", [simplified]);
+    return db.getAllSync<Encounter>("SELECT * FROM encounters WHERE simplified = ? ORDER BY logged_at DESC, id DESC", [simplified]);
 }
 
