@@ -45,3 +45,8 @@ Encounter[] {
     return db.getAllSync<Encounter>("SELECT * FROM encounters WHERE simplified = ? ORDER BY logged_at DESC, id DESC", [simplified]);
 }
 
+
+// gets the most recent encounters of any word
+export function getRecentEncounters(limit:number): Encounter[] {
+    return db.getAllSync<Encounter>("SELECT * FROM encounters ORDER BY logged_at DESC, id DESC LIMIT ? ", [limit] );
+}
