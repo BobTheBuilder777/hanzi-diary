@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getRecentEncounters, insertEncounter } from "../db/encounters";
+import { deleteEncounter, getRecentEncounters, insertEncounter } from "../db/encounters";
 
 
 function getDevMenuHint() {
@@ -52,7 +52,7 @@ export default function HomeScreen() {
     : [];
   console.log(results);
 
-  const recent = query ? [] : getRecentEncounters(10);
+  const [recent, setRecent] = useState(() => getRecentEncounters(10));
 
   return (
     <ThemedView style={styles.container}>
@@ -73,19 +73,29 @@ export default function HomeScreen() {
             <ThemedText type="title">{word.simplified}</ThemedText>
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
-            <Pressable onPress={() => insertEncounter({ simplified: word.simplified })}>
+            <Pressable onPress={() => {
+            insertEncounter({ simplified: word.simplified });
+            setRecent(getRecentEncounters(10));
+            }}>
             <ThemedText>+ Log</ThemedText>
             </Pressable>
           </ThemedView>
           ))}
           {/*Draws the recent encounters onto the screen*/}
-          {recent.map((encounter) => (
+          {!query && recent.map((encounter) => (
             <ThemedView key={encounter.id} type="backgroundElement" style={styles.result}>
             <ThemedText type="title">{encounter.simplified}</ThemedText>
             <ThemedText>
-            {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ? ORDER BY definition LIKE '%variant of%'", [encounter.simplified])?.definition}
+              {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ? ORDER BY definition LIKE '%variant of%'", [encounter.simplified])?.definition}
             </ThemedText>
             <ThemedText>{encounter.note}</ThemedText>
+            {/*Deletes recent encounters*/}
+            <Pressable onPress={() => {
+              deleteEncounter(encounter.id);
+              setRecent(getRecentEncounters(10));
+              }}>
+            <ThemedText>Delete</ThemedText>
+            </Pressable>
             </ThemedView>
           ))}
         </ScrollView>
