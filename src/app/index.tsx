@@ -1,7 +1,7 @@
 import * as Device from 'expo-device';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import "../db/connection";
 
@@ -91,10 +91,19 @@ export default function HomeScreen() {
             <ThemedText>{encounter.note}</ThemedText>
             {/*Deletes recent encounters*/}
             <Pressable onPress={() => {
-              deleteEncounter(encounter.id);
-              setRecent(getRecentEncounters(10));
-              }}>
-            <ThemedText>Delete</ThemedText>
+              Alert.alert("Delete this entry?", encounter.simplified, [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Delete",
+                  style: "destructive",
+                  onPress: () => {
+                    deleteEncounter(encounter.id);
+                    setRecent(getRecentEncounters(10));
+                  },
+                },
+              ]);
+            }}>
+              <ThemedText>Delete</ThemedText>
             </Pressable>
             </ThemedView>
           ))}
