@@ -50,3 +50,8 @@ Encounter[] {
 export function getRecentEncounters(limit:number): Encounter[] {
     return db.getAllSync<Encounter>("SELECT *, MAX(id) FROM encounters GROUP BY simplified ORDER BY logged_at DESC, id DESC LIMIT ?", [limit] );
 }
+
+// deletes one encounter
+export function deleteEncounter(id:number): void {
+    db.runSync("DELETE FROM encounters WHERE id = ?", [id]);
+}
