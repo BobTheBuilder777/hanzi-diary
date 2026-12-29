@@ -1,7 +1,7 @@
 import * as Device from 'expo-device';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import "../db/connection";
 
@@ -9,10 +9,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getRecentEncounters } from "../db/encounters";
+import { getRecentEncounters, insertEncounter } from "../db/encounters";
 
-// TEMPORARY TEST - delete after
-console.log("RECENT", getRecentEncounters(10));
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -75,12 +73,18 @@ export default function HomeScreen() {
             <ThemedText type="title">{word.simplified}</ThemedText>
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
+            <Pressable onPress={() => insertEncounter({ simplified: word.simplified })}>
+            <ThemedText>+ Log</ThemedText>
+            </Pressable>
           </ThemedView>
           ))}
           {/*Draws the recent encounters onto the screen*/}
           {recent.map((encounter) => (
             <ThemedView key={encounter.id} type="backgroundElement" style={styles.result}>
             <ThemedText type="title">{encounter.simplified}</ThemedText>
+            <ThemedText>
+            {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ?", [encounter.simplified])?.definition}
+            </ThemedText>
             <ThemedText>{encounter.note}</ThemedText>
             </ThemedView>
           ))}

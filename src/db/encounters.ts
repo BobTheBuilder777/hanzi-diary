@@ -1,5 +1,5 @@
 // import encounters.db that connection.ts exported
-import {db} from "./connection";
+import { db } from "./connection";
 /* defines a function named insertPhoto that takes as arguments file_path, when it is taken (optional), location (optional)
 and insert into photos table taken at, longitude and latitude are optional.*/
 
@@ -46,7 +46,7 @@ Encounter[] {
 }
 
 
-// gets the most recent encounters of any word
+// group recent searches by simplified, and gets the most recent encounter (only the most recent one) of any word,
 export function getRecentEncounters(limit:number): Encounter[] {
-    return db.getAllSync<Encounter>("SELECT * FROM encounters ORDER BY logged_at DESC, id DESC LIMIT ? ", [limit] );
+    return db.getAllSync<Encounter>("SELECT *, MAX(id) FROM encounters GROUP BY simplified ORDER BY logged_at DESC, id DESC LIMIT ?", [limit] );
 }
