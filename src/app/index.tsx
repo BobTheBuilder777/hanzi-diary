@@ -9,6 +9,10 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { getRecentEncounters } from "../db/encounters";
+
+// TEMPORARY TEST - delete after
+console.log("RECENT", getRecentEncounters(10));
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -49,6 +53,9 @@ export default function HomeScreen() {
       )
     : [];
   console.log(results);
+
+  const recent = query ? [] : getRecentEncounters(10);
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -69,6 +76,13 @@ export default function HomeScreen() {
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
           </ThemedView>
+          ))}
+          {/*Draws the recent encounters onto the screen*/}
+          {recent.map((encounter) => (
+            <ThemedView key={encounter.id} type="backgroundElement" style={styles.result}>
+            <ThemedText type="title">{encounter.simplified}</ThemedText>
+            <ThemedText>{encounter.note}</ThemedText>
+            </ThemedView>
           ))}
         </ScrollView>
 
