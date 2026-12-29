@@ -74,8 +74,9 @@ export default function HomeScreen() {
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
             <Pressable onPress={() => {
-            insertEncounter({ simplified: word.simplified });
-            setRecent(getRecentEncounters(10));
+              insertEncounter({ simplified: word.simplified });
+              setRecent(getRecentEncounters(10));
+              Alert.alert("Logged", `${word.simplified} has been added to your diary`);
             }}>
             <ThemedText>+ Log</ThemedText>
             </Pressable>
