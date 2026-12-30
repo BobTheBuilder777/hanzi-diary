@@ -92,6 +92,8 @@ export default function HomeScreen() {
             {/*Adds or updated notes for an encounter*/}
             <TextInput
               style={styles.input}
+              multiline
+              submitBehavior="blurAndSubmit"
               defaultValue={encounter.note ?? ""}
               placeholder="Where did you see it?"
               onEndEditing={(event) => {
