@@ -89,6 +89,7 @@ export default function HomeScreen() {
             <ThemedText>
               {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ? ORDER BY definition LIKE '%variant of%'", [encounter.simplified])?.definition}
             </ThemedText>
+            {/*Adds or updated notes for an encounter*/}
             <TextInput
               style={styles.input}
               defaultValue={encounter.note ?? ""}
