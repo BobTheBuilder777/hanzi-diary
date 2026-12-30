@@ -46,8 +46,8 @@ export default function HomeScreen() {
       // select all columns from the words table, and return the row FIRST RULE: where the simplified, pinyin_search, or definition matches input, and order in descending order by pinyin
       // if first rule does not return any result for example when the search was not simplified chinese or pinyin, but is english instead, for example, 'tea'. 
       // for english input, order the output by exact matches of the definition with the input 
-        "SELECT * FROM words WHERE simplified = ? OR pinyin_search = ? OR definition LIKE ? ORDER BY pinyin_search = ? DESC, '/' || definition || '/' LIKE ? DESC, definition LIKE '%variant of%', length(simplified) LIMIT 50",
-        [query, query.toLowerCase(), `%${query}%`, query.toLowerCase(), `%/${query}/%`]
+        "SELECT * FROM words WHERE simplified = ? OR pinyin_search = ? OR definition LIKE ? ORDER BY simplified = ? DESC, pinyin_search = ? DESC, '/' || definition || '/' LIKE ? DESC, definition LIKE '%variant of%', length(simplified) LIMIT 50",
+        [query, query.toLowerCase(), `%${query}%`, query, query.toLowerCase(), `%/${query}/%`]
       )
     : [];
   console.log(results);
