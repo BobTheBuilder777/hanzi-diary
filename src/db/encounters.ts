@@ -55,3 +55,8 @@ export function getRecentEncounters(limit:number): Encounter[] {
 export function deleteEncounter(id:number): void {
     db.runSync("DELETE FROM encounters WHERE id = ?", [id]);
 }
+
+// updates the notes for an encounter
+export function updateEncounterNote(id:number, note:string): void {
+    db.runSync("UPDATE encounters SET note = ? WHERE id = ?", [note, id])
+}

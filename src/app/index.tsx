@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { deleteEncounter, getRecentEncounters, insertEncounter } from "../db/encounters";
+import { deleteEncounter, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
 
 
 function getDevMenuHint() {
@@ -89,7 +89,15 @@ export default function HomeScreen() {
             <ThemedText>
               {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ? ORDER BY definition LIKE '%variant of%'", [encounter.simplified])?.definition}
             </ThemedText>
-            <ThemedText>{encounter.note}</ThemedText>
+            <TextInput
+              style={styles.input}
+              defaultValue={encounter.note ?? ""}
+              placeholder="Where did you see it?"
+              onEndEditing={(event) => {
+                updateEncounterNote(encounter.id, event.nativeEvent.text);
+                setRecent(getRecentEncounters(10));
+              }}
+            />
             {/*Deletes recent encounters*/}
             <Pressable onPress={() => {
               Alert.alert("Delete this entry?", encounter.simplified, [
