@@ -1,3 +1,4 @@
+import { NotePopup } from '@/components/note-popup';
 import * as Device from 'expo-device';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -53,6 +54,7 @@ export default function HomeScreen() {
   console.log(results);
 
   const [recent, setRecent] = useState(() => getRecentEncounters(10));
+  const [logging, setLogging] = useState<string | null>(null);
 
   function logWord(simplified: string, note?: string) {
   insertEncounter({ simplified, note });
@@ -79,11 +81,7 @@ export default function HomeScreen() {
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
             <Pressable onPress={() => {
-              Alert.prompt(`Log ${word.simplified}`, "Where did you see it?", [
-                { text: "Save", onPress: (note?: string) => logWord(word.simplified, note) },
-                { text: "Log without a note", onPress: () => logWord(word.simplified) },
-                { text: "Cancel", style: "cancel" },
-              ]);
+              setLogging(word.simplified);
             }}>
               {getEncounterCount(word.simplified) > 0 && (
             <ThemedText>Times met: {getEncounterCount(word.simplified)}</ThemedText>)}
@@ -137,7 +135,18 @@ export default function HomeScreen() {
 
 
         {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
+      </SafeAreaView> 
+            {logging && (
+        <NotePopup
+          word={logging}
+          startingNote=""
+          onSave={(note) => {
+            logWord(logging, note);
+            setLogging(null);
+          }}
+          onCancel={() => setLogging(null)}
+        />
+      )}
     </ThemedView>
   );
 }
