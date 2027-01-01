@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { getEncountersForWord, getRecentEncounters } from "../db/encounters";
+import { getEncounterCount, getEncountersForWord, getRecentEncounters } from "../db/encounters";
 
 export default function DiaryScreen() {
   const [words, setWords] = useState(() => getRecentEncounters(1000));
@@ -28,6 +28,7 @@ export default function DiaryScreen() {
             >
                 <ThemedView type="backgroundElement" style={{ padding: 16, borderRadius: 24 }}>
                 <ThemedText type="title">{encounter.simplified}</ThemedText>
+                <ThemedText>Times met: {getEncounterCount(encounter.simplified)}</ThemedText>
                 <ThemedText>{new Date(encounter.logged_at).toLocaleDateString()}</ThemedText>
                 <ThemedText>{encounter.note}</ThemedText>
                 {openWord === encounter.simplified &&
