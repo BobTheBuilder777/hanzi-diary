@@ -29,8 +29,9 @@ export default function DiaryScreen() {
                 <ThemedView type="backgroundElement" style={{ padding: 16, borderRadius: 24 }}>
                 <ThemedText type="title">{encounter.simplified}</ThemedText>
                 <ThemedText>Times met: {getEncounterCount(encounter.simplified)}</ThemedText>
-                <ThemedText>{new Date(encounter.logged_at).toLocaleDateString()}</ThemedText>
-                <ThemedText>{encounter.note}</ThemedText>
+                <ThemedText>
+                  {new Date(encounter.logged_at).toLocaleDateString()} {encounter.note}
+                </ThemedText>
                 {openWord === encounter.simplified &&
                 getEncountersForWord(encounter.simplified).slice(1).map((older) => (
                     <ThemedText key={older.id}>

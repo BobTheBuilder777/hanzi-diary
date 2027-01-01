@@ -54,6 +54,11 @@ export default function HomeScreen() {
 
   const [recent, setRecent] = useState(() => getRecentEncounters(10));
 
+  function logWord(simplified: string, note?: string) {
+  insertEncounter({ simplified, note });
+  setRecent(getRecentEncounters(10));
+}
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -74,9 +79,11 @@ export default function HomeScreen() {
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
             <Pressable onPress={() => {
-              insertEncounter({ simplified: word.simplified });
-              setRecent(getRecentEncounters(10));
-              Alert.alert("Logged", `${word.simplified} has been added to your diary`);
+              Alert.prompt(`Log ${word.simplified}`, "Where did you see it?", [
+                { text: "Save", onPress: (note?: string) => logWord(word.simplified, note) },
+                { text: "Log without a note", onPress: () => logWord(word.simplified) },
+                { text: "Cancel", style: "cancel" },
+              ]);
             }}>
               {getEncounterCount(word.simplified) > 0 && (
             <ThemedText>Times met: {getEncounterCount(word.simplified)}</ThemedText>)}
