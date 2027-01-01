@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { deleteEncounter, getEncounterCount, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
+import { deleteEncounter, getEncounterCount, getEncountersForWord, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
 
 
 function getDevMenuHint() {
@@ -80,6 +80,11 @@ export default function HomeScreen() {
             }}>
               {getEncounterCount(word.simplified) > 0 && (
             <ThemedText>Times met: {getEncounterCount(word.simplified)}</ThemedText>)}
+            {getEncountersForWord(word.simplified).slice(0, 3).map((past) => (
+              <ThemedText key={past.id}>
+                {new Date(past.logged_at).toLocaleDateString()} {past.note}
+              </ThemedText>
+            ))}
             <ThemedText>+ Log</ThemedText>
             </Pressable>
           </ThemedView>
