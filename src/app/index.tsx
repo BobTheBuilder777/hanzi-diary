@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { deleteEncounter, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
+import { deleteEncounter, getEncounterCount, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
 
 
 function getDevMenuHint() {
@@ -78,6 +78,8 @@ export default function HomeScreen() {
               setRecent(getRecentEncounters(10));
               Alert.alert("Logged", `${word.simplified} has been added to your diary`);
             }}>
+              {getEncounterCount(word.simplified) > 0 && (
+            <ThemedText>Times met: {getEncounterCount(word.simplified)}</ThemedText>)}
             <ThemedText>+ Log</ThemedText>
             </Pressable>
           </ThemedView>

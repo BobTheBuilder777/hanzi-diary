@@ -60,3 +60,9 @@ export function deleteEncounter(id:number): void {
 export function updateEncounterNote(id:number, note:string): void {
     db.runSync("UPDATE encounters SET note = ? WHERE id = ?", [note, id])
 }
+
+// counts how many times a word has been logged
+export function getEncounterCount(simplified: string): number {
+    const row = db.getFirstSync<{ count: number }>("SELECT COUNT(*) AS count FROM encounters WHERE simplified = ?", [simplified]);
+    return row?.count ?? 0;
+}
