@@ -41,6 +41,12 @@ type Word = {
   pinyin: string;
   definition: string;
 };
+
+type WordToLog = {
+  simplified: string;
+  traditional?: string;
+  pinyin?: string;
+};
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const [query, setQuery] = useState('')
@@ -62,10 +68,10 @@ export default function HomeScreen() {
     setRecent(getRecentEncounters(10));
   }, [])
 );
-  const [logging, setLogging] = useState<string | null>(null);
+  const [logging, setLogging] = useState<WordToLog | null>(null);
 
-  function logWord(simplified: string, note?: string) {
-  insertEncounter({ simplified, note });
+function logWord({ simplified, traditional, pinyin }: WordToLog, note?: string) {
+  insertEncounter({ simplified, traditional, pinyin, note });
   setRecent(getRecentEncounters(10));
 }
 
@@ -87,7 +93,7 @@ export default function HomeScreen() {
               <ThemedView type="backgroundElement" style={styles.result}>
                 <ThemedText type="title">{query}</ThemedText>
                 <ThemedText>Not in the dictionary</ThemedText>
-                <Pressable onPress={() => setLogging(query)}>
+                <Pressable onPress={() => setLogging({ simplified: query })}>
                   <ThemedText>+ Log</ThemedText>
                 </Pressable>
               </ThemedView>
@@ -98,7 +104,7 @@ export default function HomeScreen() {
             <ThemedText>{word.pinyin}</ThemedText>
             <ThemedText>{word.definition}</ThemedText>
             <Pressable onPress={() => {
-              setLogging(word.simplified);
+              setLogging(word);
             }}>
               {getEncounterCount(word.simplified) > 0 && (
             <ThemedText>Times met: {getEncounterCount(word.simplified)}</ThemedText>)}
@@ -126,7 +132,7 @@ export default function HomeScreen() {
       </SafeAreaView> 
             {logging && (
         <NotePopup
-          word={logging}
+          word={logging.simplified}
           startingNote=""
           onSave={(note) => {
             logWord(logging, note);

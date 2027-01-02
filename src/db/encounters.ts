@@ -18,11 +18,13 @@ type NewEncounter = {
     crop_height?: number;
     sentence?: string;
     note?: string;
+    traditional?: string;
+    pinyin?: string;
 };
 
 export function insertEncounter(e: NewEncounter): number { 
     const logged_at = new Date().toISOString();
-    const result = db.runSync("INSERT INTO encounters (simplified, photo_id, crop_x, crop_y, crop_width, crop_height, sentence, note, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [e.simplified, e.photo_id??null, e.crop_x??null, e.crop_y??null, e.crop_width??null, e.crop_height??null, e.sentence??null, e.note??null, logged_at]);
+    const result = db.runSync("INSERT INTO encounters (simplified, photo_id, crop_x, crop_y, crop_width, crop_height, sentence, note, logged_at, traditional, pinyin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [e.simplified, e.photo_id??null, e.crop_x??null, e.crop_y??null, e.crop_width??null, e.crop_height??null, e.sentence??null, e.note??null, logged_at, e.traditional??null, e.pinyin??null]);
     return result.lastInsertRowId;
  }
 
