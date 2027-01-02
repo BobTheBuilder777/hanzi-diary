@@ -1,16 +1,18 @@
 import { NotePopup } from '@/components/note-popup';
 import * as Device from 'expo-device';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import "../db/connection";
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
+import { WordCard } from '@/components/word-card';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { deleteEncounter, getEncounterCount, getEncountersForWord, getRecentEncounters, insertEncounter, updateEncounterNote } from "../db/encounters";
+import { useFocusEffect } from 'expo-router';
+import { getEncounterCount, getEncountersForWord, getRecentEncounters, insertEncounter } from "../db/encounters";
 
 
 function getDevMenuHint() {
@@ -54,6 +56,11 @@ export default function HomeScreen() {
   console.log(results);
 
   const [recent, setRecent] = useState(() => getRecentEncounters(10));
+  useFocusEffect(
+  useCallback(() => {
+    setRecent(getRecentEncounters(10));
+  }, [])
+);
   const [logging, setLogging] = useState<string | null>(null);
 
   function logWord(simplified: string, note?: string) {
@@ -96,40 +103,11 @@ export default function HomeScreen() {
           ))}
           {/*Draws the recent encounters onto the screen*/}
           {!query && recent.map((encounter) => (
-            <ThemedView key={encounter.id} type="backgroundElement" style={styles.result}>
-            <ThemedText type="title">{encounter.simplified}</ThemedText>
-            <ThemedText>
-              {db.getFirstSync<Word>("SELECT * FROM words WHERE simplified = ? ORDER BY definition LIKE '%variant of%'", [encounter.simplified])?.definition}
-            </ThemedText>
-            {/*Adds or updated notes for an encounter*/}
-            <TextInput
-              style={styles.input}
-              multiline
-              submitBehavior="blurAndSubmit"
-              defaultValue={encounter.note ?? ""}
-              placeholder="Where did you see it?"
-              onEndEditing={(event) => {
-                updateEncounterNote(encounter.id, event.nativeEvent.text);
-                setRecent(getRecentEncounters(10));
-              }}
+            <WordCard
+              key={encounter.simplified}
+              history={getEncountersForWord(encounter.simplified)}
+              onChange={() => setRecent(getRecentEncounters(10))}
             />
-            {/*Deletes recent encounters*/}
-            <Pressable onPress={() => {
-              Alert.alert("Delete this entry?", encounter.simplified, [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Delete",
-                  style: "destructive",
-                  onPress: () => {
-                    deleteEncounter(encounter.id);
-                    setRecent(getRecentEncounters(10));
-                  },
-                },
-              ]);
-            }}>
-              <ThemedText>Delete</ThemedText>
-            </Pressable>
-            </ThemedView>
           ))}
         </ScrollView>
 
