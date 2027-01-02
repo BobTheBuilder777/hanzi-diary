@@ -53,7 +53,6 @@ export default function HomeScreen() {
         [query, query.toLowerCase(), `%${query}%`, query, query.toLowerCase(), `%/${query}/%`]
       )
     : [];
-  console.log(results);
 
   const notInDictionary = /[\u4e00-\u9fff]/.test(query) && !results.some((word) => word.simplified === query);
 

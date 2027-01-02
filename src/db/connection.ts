@@ -27,3 +27,12 @@ db.execSync(`
         logged_at TEXT NOT NULL
     )
 `);
+
+// adds two columns that remember exactly which dictionary entry was logged
+const columns = db.getAllSync<{ name: string }>("PRAGMA table_info(encounters)");
+if (!columns.some((column) => column.name === "pinyin")) {
+    db.execSync(`
+        ALTER TABLE encounters ADD COLUMN traditional TEXT;
+        ALTER TABLE encounters ADD COLUMN pinyin TEXT;
+    `);
+}
