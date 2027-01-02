@@ -55,6 +55,8 @@ export default function HomeScreen() {
     : [];
   console.log(results);
 
+  const notInDictionary = /[\u4e00-\u9fff]/.test(query) && !results.some((word) => word.simplified === query);
+
   const [recent, setRecent] = useState(() => getRecentEncounters(10));
   useFocusEffect(
   useCallback(() => {
@@ -82,6 +84,15 @@ export default function HomeScreen() {
         />
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          {notInDictionary && (
+              <ThemedView type="backgroundElement" style={styles.result}>
+                <ThemedText type="title">{query}</ThemedText>
+                <ThemedText>Not in the dictionary</ThemedText>
+                <Pressable onPress={() => setLogging(query)}>
+                  <ThemedText>+ Log</ThemedText>
+                </Pressable>
+              </ThemedView>
+            )}
           {results.map((word) => (
           <ThemedView key={word.id} type="backgroundElement" style={styles.result}>
             <ThemedText type="title">{word.simplified}</ThemedText>
