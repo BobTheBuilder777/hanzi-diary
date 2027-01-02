@@ -1,3 +1,4 @@
+import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -14,6 +15,11 @@ type WordCardProps = {
 export function WordCard({ history, onChange }: WordCardProps) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Encounter | null>(null);
+  const wordsDb = useSQLiteContext();
+    const meaning = wordsDb.getFirstSync<{ definition: string }>(
+    "SELECT definition FROM words WHERE simplified = ? ORDER BY (definition LIKE 'variant of%' OR definition LIKE 'old variant of%' OR pinyin GLOB '[A-Z]*')",
+    [history[0].simplified]
+    )?.definition;
   const shown = open ? history : history.slice(0, 1);
 
   function confirmDelete(entry: Encounter) {
@@ -34,6 +40,7 @@ export function WordCard({ history, onChange }: WordCardProps) {
     <Pressable onPress={() => setOpen(!open)}>
       <ThemedView type="backgroundElement" style={{ padding: 16, borderRadius: 24 }}>
         <ThemedText type="title">{history[0].simplified}</ThemedText>
+        <ThemedText>{meaning ?? 'Not in dictionary'}</ThemedText>
         <ThemedText>Times met: {history.length}</ThemedText>
 
         {shown.map((entry) => (

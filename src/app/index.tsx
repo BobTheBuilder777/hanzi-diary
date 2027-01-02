@@ -49,7 +49,7 @@ export default function HomeScreen() {
       // select all columns from the words table, and return the row FIRST RULE: where the simplified, pinyin_search, or definition matches input, and order in descending order by pinyin
       // if first rule does not return any result for example when the search was not simplified chinese or pinyin, but is english instead, for example, 'tea'. 
       // for english input, order the output by exact matches of the definition with the input 
-        "SELECT * FROM words WHERE simplified = ? OR pinyin_search = ? OR definition LIKE ? ORDER BY simplified = ? DESC, pinyin_search = ? DESC, replace(replace(replace('/' || definition || '/', ' (', '/'), '; ', '/'), '/to ', '/') LIKE ? DESC, (definition LIKE 'variant of%' OR definition LIKE 'old variant of%' OR definition LIKE 'surname%'), length(simplified), (SELECT COUNT(*) FROM words AS longer WHERE longer.simplified > words.simplified AND longer.simplified < words.simplified || char(65535)) DESC LIMIT 50",
+        "SELECT * FROM words WHERE simplified = ? OR pinyin_search = ? OR definition LIKE ? ORDER BY simplified = ? DESC, pinyin_search = ? DESC, replace(replace(replace('/' || definition || '/', ' (', '/'), '; ', '/'), '/to ', '/') LIKE ? DESC, (definition LIKE 'variant of%' OR definition LIKE 'old variant of%' OR pinyin GLOB '[A-Z]*'), length(simplified), (SELECT COUNT(*) FROM words AS longer WHERE longer.simplified > words.simplified AND longer.simplified < words.simplified || char(65535)) DESC LIMIT 50",
         [query, query.toLowerCase(), `%${query}%`, query, query.toLowerCase(), `%/${query}/%`]
       )
     : [];
